@@ -1,0 +1,189 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Smart Image Recognition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --card: #fff;
+            --text: #2d3436;
+            --primary: #0984e3;
+            --primary-light: #74b9ff;
+        }
+        [data-theme="dark"] {
+            --bg: #1e272e;
+            --card: #2f3640;
+            --text: #f5f6fa;
+            --primary: #00a8ff;
+            --primary-light: #9c88ff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            transition: background 0.3s ease;
+        }
+
+        h1 {
+            margin-top: 30px;
+            font-size: 2rem;
+            color: var(--text);
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .container {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            transition: background 0.3s ease;
+        }
+
+        .upload-input {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--primary-light);
+            width: 100%;
+            font-size: 14px;
+        }
+
+        button.upload-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button.upload-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .preview-img {
+            margin-top: 20px;
+            max-width: 250px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .loader {
+            margin-top: 20px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-card {
+            margin-top: 20px;
+            text-align: left;
+        }
+        .prediction-bar {
+            height: 8px;
+            border-radius: 5px;
+            background: var(--primary-light);
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 15px;
+            font-size: 14px;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+    <h1>🧠 Smart Image Recognition</h1>
+
+    <div class="container">
+        <form id="uploadForm" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" id="file" class="upload-input" accept="image/*" required>
+            <img id="preview" class="preview-img">
+            <div class="loader" id="loader"></div>
+            <button type="submit" class="upload-btn">🚀 Upload & Predict</button>
+        </form>
+
+        {% if filename %}
+        <div class="result-card">
+            <h3>Prediction Results</h3>
+            <img src="{{ url_for('static', filename='uploads/' + filename) }}" class="preview-img" style="display:block;">
+            <p><strong>Main Prediction:</strong> {{ prediction }}</p>
+            {% if top_predictions %}
+                {% for label, score in top_predictions %}
+                <p>{{ label }} — {{ "%.2f"|format(score*100) }}%</p>
+                <div class="prediction-bar" style="width: {{ score*100 }}%;"></div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <footer>© {{ current_year }} Smart AI Vision</footer>
+
+    <script>
+        const fileInput = document.getElementById('file');
+        const previewImg = document.getElementById('preview');
+        const loader = document.getElementById('loader');
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('uploadForm').addEventListener('submit', () => {
+            loader.style.display = 'block';
+        });
+
+        function toggleTheme() {
+            const body = document.body;
+            const theme = body.getAttribute('data-theme');
+            body.setAttribute('data-theme', theme === 'light' ? 'dark' : 'light');
+        }
+    </script>
+
+</body>
+</html>
